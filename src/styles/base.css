@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--black); color: var(--silver); font: 15px/1.55 var(--body); }
+body { min-width: 320px; }
+h1, h2 { font-family: var(--display); color: var(--silver-hi); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.1; margin: 0 0 var(--s3); }
+h1 { font-size: 30px; font-weight: 700; }
+h1 small { font: 400 13px var(--mono); color: var(--muted); letter-spacing: 0; text-transform: none; }
+h2 { font-size: 15px; font-weight: 600; margin-top: var(--s6); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+p { margin: 0 0 var(--s4); max-width: 62ch; }
+a { color: var(--cobalt-hi); }
+ul { list-style: none; margin: 0 0 var(--s4); padding: 0; }
+dl, dd { margin: 0; }
+code, kbd { font: 12px var(--mono); background: var(--black); border: 1px solid var(--line); border-radius: var(--radius); padding: 1px 5px; }
+:focus-visible { outline: 2px solid var(--cobalt-hi); outline-offset: 2px; box-shadow: 0 0 0 5px #2f5fd044; }
+.eyebrow { font: 500 11px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cobalt-hi); margin-bottom: var(--s2); }
+.muted { color: var(--muted); }
+.fine { font-size: 12px; color: var(--muted); margin-top: var(--s5); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Physical key */
+.key { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 38px; padding: 0 var(--s4); border: 1px solid var(--line-hi); border-radius: var(--radius); background: var(--brushed); box-shadow: var(--raised); color: var(--silver-hi); font: 600 13px var(--display); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: transform var(--fast), background-color var(--fast); }
+.key:hover:not(:disabled) { border-color: var(--silver); }
+.key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.key:disabled { opacity: 0.4; cursor: default; }
+.key.primary { background: linear-gradient(180deg, #3b6ee0, #2449a6); border-color: var(--cobalt-hi); }
+.key.danger { background: var(--danger); border-color: #f0a39b; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0; }
+
+input[type='search'], select { min-height: 38px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--black); box-shadow: var(--inset); color: var(--silver-hi); font: 14px var(--body); }
+input[type='checkbox'][role='switch'] { appearance: none; width: 46px; height: 22px; margin: 0; border: 1px solid var(--line-hi); border-radius: var(--radius); background: var(--black); box-shadow: var(--inset); position: relative; cursor: pointer; flex: none; }
+input[role='switch']::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 16px; background: var(--brushed); border: 1px solid var(--line-hi); transition: transform var(--fast), background var(--fast); }
+input[role='switch']:checked::after { transform: translateX(22px); background: var(--cobalt); border-color: var(--cobalt-hi); }
+input[type='range'] { accent-color: var(--cobalt); width: 180px; }
+
+.led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); margin-right: 6px; flex: none; }
+.led.on { background: var(--cobalt-hi); box-shadow: 0 0 7px var(--cobalt-hi); }
+
+.notice { border: 1px solid var(--line-hi); border-left: 3px solid var(--cobalt-hi); background: var(--navy-2); padding: var(--s3) var(--s4); margin: 0 0 var(--s4); }
+.notice.warn { border-left-color: var(--amber); }
+
+html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* Scanlines never intercept input. */
+html.scanlines body::after { content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none; background: repeating-linear-gradient(180deg, transparent 0 2px, #00000026 2px 3px); }

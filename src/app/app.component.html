@@ -1,0 +1,25 @@
+@if (console.power() === 'on') {
+  <div class="os">
+    <header class="os-bar">
+      <a class="brand" routerLink="/">PLAY<span>//</span>CORE</a>
+      <div class="indicators">
+        @if (remote.requests().length) { <a class="alert-link" routerLink="/link">Pairing request</a> }
+        <span><i class="led" [class.on]="!save.warning()"></i>Card 1</span>
+        <span class="wide-only"><i class="led" [class.on]="remote.state() === 'online'"></i>Link</span>
+        <span class="clock">{{ time() }}</span>
+      </div>
+    </header>
+    <nav class="os-menu" aria-label="Main menu">
+      @for (item of menu; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/' }" ariaCurrentWhenActive="page" [attr.aria-label]="item.label"><span class="label-long">{{ item.label }}</span><span class="label-short">{{ item.short }}</span></a>
+      }
+    </nav>
+    <main class="os-screen">
+      @if (save.warning()) { <p class="notice warn" role="alert">{{ save.warning() }}</p> }
+      <router-outlet />
+    </main>
+    <footer class="os-legend" aria-hidden="true"><span><kbd>↑↓←→</kbd> Move</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span><span><kbd>P</kbd> Pause</span></footer>
+  </div>
+} @else {
+  <pc-standby />
+}

@@ -1,0 +1,30 @@
+:root {
+  color-scheme: dark;
+  /* Colour */
+  --black: #04060b;
+  --navy: #070b14;
+  --navy-2: #0d1424;
+  --graphite: #181f2e;
+  --graphite-2: #232c3f;
+  --line: #2b3752;
+  --line-hi: #45557a;
+  --silver: #c3cbd8;
+  --silver-hi: #eef2f8;
+  --muted: #8d9ab3;
+  --cobalt: #2f5fd0;
+  --cobalt-hi: #7ea6ff;
+  --amber: #e0a458;
+  --danger: #c4544a;
+  /* Type */
+  --display: 'Saira Semi Condensed', 'Arial Narrow', sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
+  /* Surfaces */
+  --radius: 3px;
+  --brushed: repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 3px), linear-gradient(180deg, #2a3348, #1a2131);
+  --inset: inset 0 1px 6px #000a, 0 1px 0 #ffffff0d;
+  --raised: inset 0 1px 0 #ffffff24, 0 2px 0 #000b;
+  --fast: 120ms ease-out;
+}
