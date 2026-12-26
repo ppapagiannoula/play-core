@@ -11,7 +11,6 @@ export interface ConsoleSceneEvents {
 
 export interface ConsoleState {
   powered: boolean;
-  /** Label colour of the disc in the tray, or null when empty. */
   disc: string | null;
   reducedMotion: boolean;
 }
@@ -19,10 +18,6 @@ export interface ConsoleState {
 const LID_OPEN = -1.25;
 const SEQUENCE_MS = 1500;
 
-/**
- * The PC-01 hardware model. Framework independent: construct, setState(), dispose().
- * Frames are only rendered while something is moving.
- */
 export class ConsoleScene {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -46,7 +41,6 @@ export class ConsoleScene {
   private hovered: ConsolePart | null = null;
   private lost = false;
 
-  /** Throws when WebGL is unavailable. */
   constructor(private readonly host: HTMLElement, private readonly events: ConsoleSceneEvents) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -152,14 +146,12 @@ export class ConsoleScene {
     const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
     const cylinder = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 48);
 
-    // Chassis: graphite base, aluminium deck, dark front fascia.
     add(box(4.2, 0.5, 2.9), graphite, 0, 0, 0);
     add(box(4.24, 0.14, 2.94), aluminium, 0, 0.32, 0);
     add(box(4.0, 0.36, 0.06), black, 0, -0.01, 1.46);
     for (let i = 0; i < 9; i++) add(box(0.05, 0.3, 0.1), black, 2.11, 0, -1 + i * 0.25);
     for (const x of [-1.7, 1.7]) for (const z of [-1.1, 1.1]) add(cylinder(0.16, 0.12), black, x, -0.31, z);
 
-    // Front panel controls.
     add(cylinder(0.11, 0.08), chrome, -1.66, 0, 1.5, this.unit, 'power').rotation.x = Math.PI / 2;
     add(box(0.06, 0.06, 0.02), this.led, -1.42, 0, 1.5);
     add(box(0.28, 0.1, 0.08), chrome, -1.08, 0, 1.5, this.unit, 'eject');
@@ -169,11 +161,9 @@ export class ConsoleScene {
       add(box(0.62, 0.11, 0.05), graphite, x, -0.09, 1.49);
     }
 
-    // Disc well on the deck.
     add(cylinder(1.08, 0.02), black, -0.55, 0.4, 0, this.unit, 'tray');
     add(new THREE.TorusGeometry(1.1, 0.03, 12, 72), chrome, -0.55, 0.41, 0).rotation.x = Math.PI / 2;
     add(cylinder(0.12, 0.09), chrome, -0.55, 0.43, 0);
-    // Nameplate and vent strip to the right of the well.
     add(box(1.0, 0.02, 0.16), graphite, 1.3, 0.4, 0.95);
     for (let i = 0; i < 7; i++) add(box(1.1, 0.02, 0.045), black, 1.3, 0.4, -0.9 + i * 0.13);
 
@@ -183,7 +173,6 @@ export class ConsoleScene {
     add(cylinder(0.16, 0.035), black, 0, 0.004, 0, this.disc);
     this.disc.position.set(-0.55, 0.46, 0);
 
-    // Smoked lid, hinged along the back edge.
     const smoked = this.keep(new THREE.MeshPhysicalMaterial({ color: 0x27354f, metalness: 0.1, roughness: 0.08, transparent: true, opacity: 0.42, depthWrite: false }));
     add(cylinder(1.12, 0.05), smoked, 0, 0, 1.14, this.lid, 'tray');
     add(new THREE.TorusGeometry(1.12, 0.035, 12, 72), aluminium, 0, 0, 1.14, this.lid).rotation.x = Math.PI / 2;
@@ -198,7 +187,6 @@ export class ConsoleScene {
   private pose(): void {
     const t = this.sequence;
     const ease = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
-    // Lid opens, disc drops in, lid closes.
     this.lid.rotation.x = LID_OPEN * (ease(t / 0.3) - ease((t - 0.65) / 0.3));
     this.disc.visible = !!this.state.disc;
     this.disc.position.y = 0.46 + 1.4 * (1 - ease((t - 0.2) / 0.45));
@@ -232,7 +220,6 @@ export class ConsoleScene {
     const height = Math.max(1, this.host.clientHeight);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    // Keep the whole unit in frame on narrow viewports.
     this.camera.fov = this.camera.aspect < 1.5 ? (2 * Math.atan(Math.tan((32 * Math.PI) / 360) * (1.5 / this.camera.aspect)) * 180) / Math.PI : 32;
     this.camera.updateProjectionMatrix();
     this.invalidate();

@@ -62,25 +62,24 @@ export class QuizPlayerComponent implements OnInit, OnDestroy {
   readonly best = computed(() => Math.max(this.save.best(this.game().id), this.score()));
   readonly progress = computed(() => (this.question() ? `Question ${this.index() + 1} of ${this.questions().length}` : 'Trivia'));
   private release?: () => void;
+  private detach?: () => void;
   private destroyed = false;
+  private round = 0;
 
   ngOnInit(): void {
-    this.console.controls = { pause: () => {}, resume: () => {}, restart: () => void this.start(), exit: () => this.exit() };
-    this.release = this.inputs.capture((action, pressed) => {
-      if (action === 'back' && pressed) this.exit();
-      return action === 'back';
-    });
+    this.detach = this.console.attach({ pause: () => {}, resume: () => {}, restart: () => void this.start(), exit: () => this.exit() });
+    this.release = this.inputs.captureBack(() => this.exit());
     void this.start();
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
     this.release?.();
-    this.console.controls = null;
-    this.console.nowPlaying.set(null);
+    this.detach?.();
   }
 
   async start(): Promise<void> {
+    const round = ++this.round;
     this.loading.set(true);
     this.error.set('');
     this.score.set(0);
@@ -88,12 +87,13 @@ export class QuizPlayerComponent implements OnInit, OnDestroy {
     this.picked.set('');
     try {
       const questions = await this.discovery.trivia();
-      if (this.destroyed) return;
+      if (this.destroyed || round !== this.round) return;
       this.questions.set(questions);
       this.save.play(this.game().id);
       this.publish('running');
       this.focus('.answers button');
     } catch (error) {
+      if (round !== this.round) return;
       this.error.set(error instanceof Error ? error.message : 'Questions could not be loaded.');
     }
     this.loading.set(false);

@@ -19,6 +19,10 @@ npm run bridge       # optional: phone link, port 8787
 
 If the console is served from another origin, start the bridge with `PLAYCORE_ORIGINS=http://host:port`.
 
+## Deploy
+
+[deploy.yml](.github/workflows/deploy.yml) publishes `main` to GitHub Pages. Enable it once under Settings → Pages → Source: GitHub Actions. To use the phone link with the published site, run `PLAYCORE_ORIGINS=https://<user>.github.io npm run bridge`.
+
 ## Layout
 
 ```
@@ -33,6 +37,10 @@ android/             Kotlin + Jetpack Compose companion
 tests/               unit and browser tests
 ```
 
+## Features
+
+Shelf or list library with sorting and random pick · trophies and play time · block-view memory card · system colours · three reactive 3D backgrounds · disc carousel · chiptune menu music · a secret code · idle screensaver · phone link.
+
 ## Controls
 
 Arrows move, Enter selects, Esc goes back (pauses in a game), P pauses. WASD also steers games. Standard-mapping gamepads and touch are supported.
@@ -41,7 +49,7 @@ Arrows move, Enter selects, Esc goes back (pauses in a game), P pauses. WASD als
 
 | Content | Source | Terms |
 |---|---|---|
-| Snake 2000, Pong Club, Block Breaker | Original, this repository | |
+| Snake 2000, Pong Club, Block Breaker, Meteor Run | Original, this repository | |
 | Trivia Disc | [Open Trivia DB](https://opentdb.com/) questions, live | CC BY-SA 4.0 |
 | 13 embedded games | [Upload Arcade](https://www.uploadarcade.com/embeddable-games) | Free to embed with credit |
 | Embedded games (snapshot list) | [PlayKovo catalogue](https://catalog.playkovo.com/) | Publisher feed offered for site use |

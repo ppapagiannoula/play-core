@@ -43,7 +43,7 @@ The bridge answers with `host.ready` (`code`, `codeExpiresAt`, `addresses`, `por
 ## Authenticated phone to console
 
 - `input`: `action` = `up|down|left|right|confirm|back|pause`, `pressed` (boolean). Held keys are released if the phone disconnects (`input.release`).
-- `command`: `name` = `navigate` (`screen` = `home|library|memory|settings|system`), `launch` (`gameId`), `pause`, `resume`, `restart`, `exit`, `power` (`on` boolean).
+- `command`: `name` = `navigate` (`screen` = `home|library|trophies|memory|settings|system`), `launch` (`gameId`), `pause`, `resume`, `restart`, `exit`, `power` (`on` boolean).
 
 ## Console to phone
 

@@ -4,7 +4,7 @@ export const SAVE_VERSION = 2;
 const RECENT_LIMIT = 8;
 
 export interface Suspend { score: number; savedAt: number; state: unknown }
-export interface GameRecord { best: number; plays: number; lastPlayedAt: number; suspend?: Suspend }
+export interface GameRecord { best: number; plays: number; lastPlayedAt: number; seconds: number; suspend?: Suspend }
 export interface SaveData {
   version: typeof SAVE_VERSION;
   records: Record<string, GameRecord>;
@@ -12,7 +12,6 @@ export interface SaveData {
   recent: string[];
 }
 
-/** The subset of the Web Storage API the console needs. */
 export interface KeyValueStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -26,13 +25,12 @@ const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,90}$/.test(v) && v !== 'constructor' && v !== 'prototype';
 const ids = (v: unknown, max: number): string[] => (Array.isArray(v) ? [...new Set(v.filter(isId))].slice(0, max) : []);
 
-/** Parses a v2 document. Returns null when the input is not one. */
 export function parseSave(raw: unknown): SaveData | null {
   if (!isRecord(raw) || raw['version'] !== SAVE_VERSION || !isRecord(raw['records'])) return null;
   const records: Record<string, GameRecord> = {};
   for (const [id, value] of Object.entries(raw['records'])) {
     if (!isId(id) || !isRecord(value)) continue;
-    const record: GameRecord = { best: count(value['best']), plays: count(value['plays']), lastPlayedAt: count(value['lastPlayedAt']) };
+    const record: GameRecord = { best: count(value['best']), plays: count(value['plays']), lastPlayedAt: count(value['lastPlayedAt']), seconds: count(value['seconds']) };
     const suspend = value['suspend'];
     if (isRecord(suspend) && isRecord(suspend['state'])) record.suspend = { score: count(suspend['score']), savedAt: count(suspend['savedAt']), state: suspend['state'] };
     records[id] = record;
@@ -45,7 +43,7 @@ function migrateLegacy(raw: string | null): SaveData {
   if (!raw) return save;
   try {
     const scores: unknown = JSON.parse(raw);
-    if (isRecord(scores)) for (const [id, best] of Object.entries(scores)) if (isId(id) && count(best)) save.records[id] = { best: count(best), plays: 0, lastPlayedAt: 0 };
+    if (isRecord(scores)) for (const [id, best] of Object.entries(scores)) if (isId(id) && count(best)) save.records[id] = { best: count(best), plays: 0, lastPlayedAt: 0, seconds: 0 };
   } catch { /* unreadable legacy data is ignored and left in place */ }
   return save;
 }
@@ -71,13 +69,15 @@ export function loadSave(store: KeyValueStore | null): LoadResult {
   }
 }
 
-const record = (data: SaveData, id: string): GameRecord => data.records[id] ?? { best: 0, plays: 0, lastPlayedAt: 0 };
+const record = (data: SaveData, id: string): GameRecord => data.records[id] ?? { best: 0, plays: 0, lastPlayedAt: 0, seconds: 0 };
 const withRecord = (data: SaveData, id: string, next: GameRecord): SaveData => ({ ...data, records: { ...data.records, [id]: next } });
 
 export const recordPlay = (data: SaveData, id: string, now: number): SaveData => ({
   ...withRecord(data, id, { ...record(data, id), plays: record(data, id).plays + 1, lastPlayedAt: now }),
   recent: [id, ...data.recent.filter((other) => other !== id)].slice(0, RECENT_LIMIT),
 });
+export const recordTime = (data: SaveData, id: string, seconds: number): SaveData =>
+  count(seconds) ? withRecord(data, id, { ...record(data, id), seconds: record(data, id).seconds + count(seconds) }) : data;
 export const recordScore = (data: SaveData, id: string, score: number): SaveData =>
   count(score) > record(data, id).best ? withRecord(data, id, { ...record(data, id), best: count(score) }) : data;
 export const setSuspend = (data: SaveData, id: string, suspend: Suspend | undefined): SaveData => {

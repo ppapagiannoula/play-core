@@ -14,7 +14,6 @@ export class SnakeGame implements GameLogic {
   body: Point[] = [];
   food: Point = { x: 0, y: 0 };
   private direction: Point = { x: 1, y: 0 };
-  /** Turns queued between ticks so a quick two-key corner is not lost. */
   private turns: Point[] = [];
   private elapsed = 0;
 

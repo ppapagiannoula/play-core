@@ -1,4 +1,3 @@
-/** Validation for the public game APIs. Listings only: none of them provides playable files. */
 export type SourceId = 'freetogame' | 'gamerpower' | 'cheapshark';
 
 export interface Find {
@@ -23,7 +22,6 @@ export const TRIVIA_ENDPOINT = 'https://opentdb.com/api.php?amount=10&category=1
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown, max = 200): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
-/** Accepts only https URLs on the given host, without credentials or a custom port. */
 export function onHost(value: unknown, host: string): string {
   if (typeof value !== 'string') return '';
   try {
@@ -45,7 +43,6 @@ export const PARSERS: Record<SourceId, (payload: unknown) => Find[]> = {
     image: onHost(r['thumbnail'], 'www.freetogame.com'),
     url: onHost(r['game_url'], 'www.freetogame.com'),
   })),
-  // GamerPower answers with an object, not a list, when nothing is active.
   gamerpower: (payload) => (isRecord(payload) && payload['status'] === 0 ? [] : rows(payload, (r) => ({
     id: String(r['id']), title: text(r['title'], 120), tag: text(r['worth'], 20), detail: text(r['platforms'], 100),
     image: onHost(r['thumbnail'], 'www.gamerpower.com'),
@@ -58,7 +55,6 @@ export const PARSERS: Record<SourceId, (payload: unknown) => Find[]> = {
     if (!deal || !Number.isFinite(sale) || !Number.isFinite(normal)) return null;
     return {
       id: deal, title: text(r['title'], 120), tag: `$${sale.toFixed(2)}`, detail: `Was $${normal.toFixed(2)}`, image: '',
-      // dealID arrives already percent-encoded.
       url: /^[A-Za-z0-9%]+$/.test(deal) ? `https://www.cheapshark.com/redirect?dealID=${deal}` : '',
     };
   }),
@@ -66,7 +62,6 @@ export const PARSERS: Record<SourceId, (payload: unknown) => Find[]> = {
 
 export class TriviaError extends Error {}
 
-/** Parses an Open Trivia DB response requested with encode=url3986. */
 export function parseTrivia(payload: unknown, random: () => number = Math.random): Question[] {
   if (!isRecord(payload)) throw new TriviaError('Unexpected response format.');
   if (payload['response_code'] === 5) throw new TriviaError('Open Trivia DB allows one request every five seconds. Try again shortly.');

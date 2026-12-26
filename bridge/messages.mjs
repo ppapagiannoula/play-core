@@ -1,6 +1,6 @@
 export const VERSION = 1;
 const ACTIONS = ['up', 'down', 'left', 'right', 'confirm', 'back', 'pause'];
-const SCREENS = ['home', 'library', 'memory', 'settings', 'system'];
+const SCREENS = ['home', 'library', 'trophies', 'memory', 'settings', 'system'];
 const SIMPLE_COMMANDS = ['pause', 'resume', 'restart', 'exit'];
 
 export function decode(raw) {
@@ -14,7 +14,6 @@ export function decode(raw) {
 
 export const encode = (type, fields = {}) => JSON.stringify({ ...fields, v: VERSION, type });
 
-/** Rebuilds an authenticated phone message from allowed fields only, or returns null. */
 export function sanitizeControl(m) {
   if (m.type === 'input') {
     return ACTIONS.includes(m.action) && typeof m.pressed === 'boolean' ? { type: 'input', action: m.action, pressed: m.pressed } : null;

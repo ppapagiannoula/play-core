@@ -9,7 +9,6 @@ import { SaveService } from '../../core/services/save.service';
 
 const LOAD_TIMEOUT_MS = 12_000;
 
-/** Runs a publisher-hosted game in a sandboxed frame. */
 @Component({
   selector: 'pc-frame-player',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,15 +52,13 @@ export class FramePlayerComponent implements OnInit, OnDestroy {
   readonly attempt = signal(0);
   private timer = 0;
   private release?: () => void;
+  private detach?: () => void;
 
   ngOnInit(): void {
     this.save.play(this.game().id);
     this.console.nowPlaying.set({ id: this.game().id, title: this.game().title, score: 0, state: 'running' });
-    this.console.controls = { pause: () => {}, resume: () => {}, restart: () => this.reload(), exit: () => this.exit() };
-    this.release = this.inputs.capture((action, pressed) => {
-      if (action === 'back' && pressed) this.exit();
-      return action === 'back';
-    });
+    this.detach = this.console.attach({ pause: () => {}, resume: () => {}, restart: () => this.reload(), exit: () => this.exit() });
+    this.release = this.inputs.captureBack(() => this.exit());
     window.addEventListener('online', this.network);
     window.addEventListener('offline', this.network);
     this.arm();
@@ -72,8 +69,7 @@ export class FramePlayerComponent implements OnInit, OnDestroy {
     window.removeEventListener('online', this.network);
     window.removeEventListener('offline', this.network);
     this.release?.();
-    this.console.controls = null;
-    this.console.nowPlaying.set(null);
+    this.detach?.();
   }
 
   loaded(): void { clearTimeout(this.timer); this.phase.set('ready'); }

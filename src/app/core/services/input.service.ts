@@ -5,9 +5,9 @@ import { SoundService } from './sound.service';
 
 export type InputHandler = (action: InputAction, pressed: boolean) => boolean;
 
-const FOCUSABLE = 'button:not([disabled]), a[href], input:not([type=file]), select';
+const SECRET: readonly InputAction[] = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'];
+const FOCUSABLE = 'button:not([disabled]), a[href], input:not([type=file])';
 
-/** One action stream for keyboard, gamepad, touch and the phone companion. */
 @Injectable({ providedIn: 'root' })
 export class InputService {
   private readonly sound = inject(SoundService);
@@ -16,6 +16,9 @@ export class InputService {
   private readonly remoteHeld = new Map<string, Set<InputAction>>();
   private polling = 0;
   readonly gamepads = signal<string[]>([]);
+  readonly activity = signal(0);
+  readonly secret = signal(0);
+  private recent: InputAction[] = [];
 
   constructor() {
     window.addEventListener('keydown', (e) => this.key(e, true));
@@ -25,13 +28,20 @@ export class InputService {
     window.addEventListener('blur', () => this.releaseKeys());
   }
 
-  /** The active screen may claim input. Returns a function that releases it. */
   capture(handler: InputHandler): () => void {
     this.handler = handler;
     return () => { if (this.handler === handler) this.handler = undefined; };
   }
 
+  captureBack(exit: () => void): () => void {
+    return this.capture((action, pressed) => {
+      if (action === 'back' && pressed) exit();
+      return action === 'back';
+    });
+  }
+
   emit(action: InputAction, pressed: boolean): void {
+    if (pressed) this.record(action);
     if (this.handler?.(action, pressed)) return;
     if (!pressed) return;
     if (action === 'up' || action === 'left') this.moveFocus(-1);
@@ -52,6 +62,14 @@ export class InputService {
     this.remoteHeld.delete(deviceId);
   }
 
+  private record(action: InputAction): void {
+    this.activity.update((n) => n + 1);
+    this.recent = [...this.recent, action].slice(-SECRET.length);
+    if (this.recent.join() !== SECRET.join()) return;
+    this.recent = [];
+    this.secret.update((n) => n + 1);
+  }
+
   private releaseKeys(): void {
     for (const action of ['up', 'down', 'left', 'right'] as const) this.handler?.(action, false);
   }
@@ -61,13 +79,15 @@ export class InputService {
     const action = keyToAction(event.key);
     if (!action) return;
     const target = event.target as HTMLElement | null;
-    const typing = !!target?.matches?.('input:not([type=checkbox]):not([type=radio]), select, textarea');
+    const typing = !!target?.matches?.('input:not([type=checkbox]):not([type=radio]), textarea');
     if (typing && action !== 'back') return;
-    // Holding Esc or P must not toggle repeatedly.
     if (event.repeat && (action === 'back' || action === 'pause')) return;
-    if (this.handler?.(action, pressed)) { event.preventDefault(); return; }
+    if (this.handler?.(action, pressed)) {
+      if (pressed) this.record(action);
+      event.preventDefault();
+      return;
+    }
     if (!pressed || action === 'pause') return;
-    // Letter keys steer games only; menus use the arrows.
     if (event.key.length === 1) return;
     event.preventDefault();
     this.emit(action, true);

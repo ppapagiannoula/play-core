@@ -15,6 +15,7 @@ export class SettingsService {
     effect(() => {
       document.documentElement.classList.toggle('reduced-motion', this.reducedMotion());
       document.documentElement.classList.toggle('scanlines', this.value().scanlines);
+      document.documentElement.dataset['theme'] = this.value().theme;
     });
   }
 

@@ -7,12 +7,11 @@ import type { ConsolePart, ConsoleScene } from '../three/console.scene';
 
 const HINTS: Record<ConsolePart, string> = { power: 'Power switch', eject: 'Eject disc', memory: 'Memory card slots', tray: 'Disc tray' };
 
-/** Hosts the 3D unit and offers the same hardware actions as ordinary buttons. */
 @Component({
   selector: 'pc-console-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <figure class="hardware">
+    <figure class="hardware panel">
       <figcaption><span>PC-01 console unit</span><span>{{ hint() }}</span></figcaption>
       <div #stage class="stage" [class.failed]="failed()">
         @if (failed()) { <p class="stage-note">{{ failed() }} Use the buttons below.</p> }

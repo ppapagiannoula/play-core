@@ -21,6 +21,13 @@
   "source": "console"
  },
  {
+  "id": "meteor",
+  "title": "Meteor Run",
+  "genre": "Action",
+  "description": "Dodge the rocks and grab the energy cores.",
+  "source": "console"
+ },
+ {
   "id": "trivia",
   "title": "Trivia Disc",
   "genre": "Quiz",

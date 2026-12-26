@@ -1,5 +1,4 @@
-import { InputAction } from '../core/models';
-import { GameLogic, Random, clamp, drawBackdrop, isNumber } from './engine';
+import { GameLogic, HeldInput, Random, clamp, drawBackdrop, isNumber } from './engine';
 
 const COLS = 10;
 const ROWS = 5;
@@ -7,17 +6,17 @@ const PADDLE_HALF = 45;
 const PADDLE_Y = 370;
 const BALL = 6;
 
-export class BreakoutGame implements GameLogic {
+export class BreakoutGame extends HeldInput implements GameLogic {
   score = 0;
   lives = 3;
   wave = 1;
   paddleX = 300;
   ball = { x: 300, y: 300, vx: 3, vy: -4 };
   bricks: boolean[] = [];
-  private held = new Set<InputAction>();
   private serveDelay = 0;
 
   constructor(private readonly random: Random = Math.random) {
+    super();
     this.reset();
   }
 
@@ -32,10 +31,6 @@ export class BreakoutGame implements GameLogic {
     this.held.clear();
     this.bricks = Array<boolean>(COLS * ROWS).fill(true);
     this.serve();
-  }
-
-  input(action: InputAction, pressed: boolean): void {
-    if (pressed) this.held.add(action); else this.held.delete(action);
   }
 
   private serve(): void {
@@ -78,7 +73,6 @@ export class BreakoutGame implements GameLogic {
       if (dx >= 23 + BALL || dy >= 9 + BALL) continue;
       this.bricks[i] = false;
       this.score += 5;
-      // Reflect on the axis with the shallower overlap.
       if (23 + BALL - dx < 9 + BALL - dy) b.vx = b.x < x ? -Math.abs(b.vx) : Math.abs(b.vx);
       else b.vy = b.y < y ? -Math.abs(b.vy) : Math.abs(b.vy);
       break;

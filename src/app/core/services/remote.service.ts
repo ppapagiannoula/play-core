@@ -1,6 +1,5 @@
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
-import { isInstalled } from '../models';
 import { PairedDevice, RemoteCommand, encodeMessage, parseBridgeMessage } from '../remote/protocol';
 import { CatalogService } from './catalog.service';
 import { ConsoleService } from './console.service';
@@ -42,7 +41,7 @@ export class RemoteService {
       this.send('catalog', {
         games: games.map((g) => ({
           id: g.id, title: g.title, genre: g.genre, description: g.description.slice(0, 200),
-          source: isInstalled(g) || g.launch.type !== 'iframe' ? 'console' : g.launch.provider,
+          source: g.launch.type === 'iframe' ? g.launch.provider : 'console',
         })),
       });
     });
@@ -71,7 +70,6 @@ export class RemoteService {
       this.socket = undefined;
       this.info.set(null);
       this.requests.set([]);
-      // 4000 means another console tab took over; do not fight it.
       if (event.code === 4000) { this.state.set('off'); return; }
       this.state.set('unreachable');
       this.retry = window.setTimeout(() => this.connect(), Math.min(15_000, 1000 * 2 ** this.attempts++));

@@ -32,10 +32,6 @@ sealed interface LinkState {
     data class Failed(val reason: String) : LinkState
 }
 
-/**
- * Connection state machine. [scope] must be single threaded (the main dispatcher in the app);
- * socket callbacks are posted onto it, so no state is touched concurrently.
- */
 class LinkClient(
     private val scope: CoroutineScope,
     private val store: CredentialStore,
@@ -64,7 +60,6 @@ class LinkClient(
         open(host, port, Pairing(host, port, code, deviceName), null)
     }
 
-    /** Reconnects with the stored pairing, if there is one. */
     fun resume() {
         scope.launch {
             if (socket != null) return@launch
@@ -78,7 +73,6 @@ class LinkClient(
         }
     }
 
-    /** Drops the connection but keeps the pairing, for when the app is in the background. */
     fun suspendLink() {
         val paired = _state.value !is LinkState.Unpaired && _state.value !is LinkState.Failed
         close()
@@ -162,7 +156,6 @@ class LinkClient(
                 _state.value = LinkState.Connected(consoleOnline = false)
             }
             is Incoming.Error -> when (incoming.code) {
-                // The stored pairing is dead; the user has to pair again.
                 "unknown_device", "bad_proof" -> fail(incoming.code, clear = true)
                 "bad_code", "denied", "bad_version" -> fail(incoming.code, clear = false)
                 "host_offline", "rate_limited" -> if (saved == null) fail(incoming.code, clear = false)
@@ -176,7 +169,6 @@ class LinkClient(
         if (clear) store.clear()
     }
 
-    /** Network loss: paired phones retry with backoff, pairing attempts just report it. */
     private suspend fun dropped() {
         socket = null
         _console.value = null

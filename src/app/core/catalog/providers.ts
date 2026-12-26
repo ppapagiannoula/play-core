@@ -16,7 +16,6 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const isSlug = (value: unknown): value is string => typeof value === 'string' && value.length <= 80 && SLUG.test(value);
 
-/** Only `<provider origin>/embed/<slug>` may ever reach an iframe. */
 export function isAllowedEmbedUrl(url: string, provider: ProviderId): boolean {
   const prefix = `${PROVIDERS[provider].origin}/embed/`;
   return url.startsWith(prefix) && isSlug(url.slice(prefix.length));

@@ -14,7 +14,6 @@ import org.junit.Test
 
 class ProtocolTest {
     @Test fun proofMatchesTheBridge() {
-        // Expected value produced by bridge/pairing.mjs proofFor().
         assertEquals("f2340fc3cab60d307960c93b052b34943aea41dba632a3fe2ae17ee8dcee617e", proof("ab".repeat(32), "nonce-1"))
     }
 

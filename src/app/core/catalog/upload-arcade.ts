@@ -1,7 +1,6 @@
 import { GameManifest } from '../models';
 import { externalManifest } from './providers';
 
-/** Checked against uploadarcade.com/embeddable-games on 2026-12-26. */
 const ROWS: ReadonlyArray<readonly [slug: string, title: string, genre: string, description: string]> = [
   ["orbit-brake", "Orbit Brake", "Arcade", "One-button gravity game. Hold to thrust, release to fall."],
   ["parcel-panic", "Parcel Panic", "Puzzle", "Sort the belt before it overflows."],

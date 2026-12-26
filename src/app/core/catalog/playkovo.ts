@@ -9,10 +9,6 @@ export interface PlayKovoSnapshot {
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
-/**
- * Validates the trimmed snapshot written by scripts/sync-catalog.mjs.
- * Rows that fail validation are dropped; a malformed envelope throws.
- */
 export function parsePlayKovoSnapshot(payload: unknown): PlayKovoSnapshot {
   if (!isRecord(payload) || !Array.isArray(payload['games'])) throw new Error('Unexpected catalogue format');
   const seen = new Set<string>();

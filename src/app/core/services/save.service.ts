@@ -11,7 +11,6 @@ export class SaveService {
   readonly warning = signal(this.initial.warning);
 
   constructor() {
-    // Keeps two open tabs from overwriting each other's progress.
     window.addEventListener('storage', (event) => {
       if (event.key !== save.SAVE_KEY) return;
       const next = save.loadSave(this.store);
@@ -24,6 +23,7 @@ export class SaveService {
   isFavourite(id: string): boolean { return this.data().favourites.includes(id); }
 
   play(id: string): void { this.commit(save.recordPlay(this.data(), id, Date.now())); }
+  addTime(id: string, seconds: number): void { this.commit(save.recordTime(this.data(), id, seconds)); }
   score(id: string, score: number): void { this.commit(save.recordScore(this.data(), id, score)); }
   suspend(id: string, snapshot: { score: number; state: object } | undefined): void {
     this.commit(save.setSuspend(this.data(), id, snapshot && { ...snapshot, savedAt: Date.now() }));

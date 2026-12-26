@@ -11,7 +11,6 @@ export interface SessionControls { pause(): void; resume(): void; restart(): voi
 const POWER_KEY = 'playcore.powered';
 export const BOOT_MS = 3200;
 
-/** Hardware state: power, the disc in the tray and the running session. */
 @Injectable({ providedIn: 'root' })
 export class ConsoleService {
   private readonly settings = inject(SettingsService);
@@ -48,11 +47,19 @@ export class ConsoleService {
 
   eject(): void { this.disc.set(null); }
 
+  attach(controls: SessionControls): () => void {
+    this.controls = controls;
+    return () => {
+      this.controls = null;
+      this.nowPlaying.set(null);
+    };
+  }
+
   private wasOn(): boolean {
     try { return sessionStorage.getItem(POWER_KEY) === '1'; } catch { return false; }
   }
 
   private remember(on: boolean): void {
-    try { sessionStorage.setItem(POWER_KEY, on ? '1' : '0'); } catch { /* boot again next load */ }
+    try { sessionStorage.setItem(POWER_KEY, on ? '1' : '0'); } catch { return; }
   }
 }

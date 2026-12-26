@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
-/** Destructive actions need a second press. */
 @Component({
   selector: 'pc-confirm',
   changeDetection: ChangeDetectionStrategy.OnPush,

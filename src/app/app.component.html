@@ -1,25 +1,32 @@
+@if (console.power() !== 'booting') { <pc-ambience /> }
 @if (console.power() === 'on') {
   <div class="os">
     <header class="os-bar">
-      <a class="brand" routerLink="/">PLAY<span>//</span>CORE</a>
+      <a class="brand" routerLink="/">PLAY//CORE</a>
       <div class="indicators">
         @if (remote.requests().length) { <a class="alert-link" routerLink="/link">Pairing request</a> }
         <span><i class="led" [class.on]="!save.warning()"></i>Card 1</span>
         <span class="wide-only"><i class="led" [class.on]="remote.state() === 'online'"></i>Link</span>
+        <button type="button" class="music" aria-label="Menu music" [attr.aria-pressed]="settings.value().music" (click)="settings.update({ music: !settings.value().music })">♪</button>
         <span class="clock">{{ time() }}</span>
       </div>
     </header>
     <nav class="os-menu" aria-label="Main menu">
       @for (item of menu; track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/' }" ariaCurrentWhenActive="page" [attr.aria-label]="item.label"><span class="label-long">{{ item.label }}</span><span class="label-short">{{ item.short }}</span></a>
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/' }" ariaCurrentWhenActive="page" [attr.aria-label]="item.label">
+          <span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="item.icon" /></svg></span>
+          <span class="label-long">{{ item.label }}</span><span class="label-short">{{ item.short }}</span>
+        </a>
       }
     </nav>
     <main class="os-screen">
       @if (save.warning()) { <p class="notice warn" role="alert">{{ save.warning() }}</p> }
       <router-outlet />
     </main>
-    <footer class="os-legend" aria-hidden="true"><span><kbd>↑↓←→</kbd> Move</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span><span><kbd>P</kbd> Pause</span></footer>
+    <footer class="os-legend" aria-hidden="true"><span><b class="glyph">✚</b>Move</span><span><b class="glyph">Enter</b>Select</span><span><b class="glyph">Esc</b>Back</span><span><b class="glyph">P</b>Pause</span></footer>
   </div>
+  <pc-toast />
+  <pc-screensaver />
 } @else {
   <pc-standby />
 }

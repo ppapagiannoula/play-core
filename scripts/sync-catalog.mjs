@@ -1,5 +1,3 @@
-// Downloads the PlayKovo publisher feed and stores a trimmed snapshot.
-// The feed sends no CORS header, so the browser cannot read it directly.
 import { writeFile } from 'node:fs/promises';
 
 const FEED = 'https://playkovo.com/api/embed-games?format=json';

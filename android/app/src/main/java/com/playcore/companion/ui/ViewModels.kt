@@ -1,6 +1,7 @@
 package com.playcore.companion.ui
 
 import android.app.Application
+import android.content.Context
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.playcore.companion.CompanionApp
 import com.playcore.companion.data.GameRow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,4 +53,15 @@ class LinkViewModel(application: Application) : AndroidViewModel(application) {
     fun navigate(screen: String) = link.navigate(screen)
     fun play(gameId: String) = link.launchGame(gameId)
     fun power(on: Boolean) = link.power(on)
+}
+
+class SkinViewModel(application: Application) : AndroidViewModel(application) {
+    private val preferences = application.getSharedPreferences("skin", Context.MODE_PRIVATE)
+    private val selected = MutableStateFlow(Skin.entries.firstOrNull { it.name == preferences.getString("name", null) } ?: Skin.COBALT)
+    val skin = selected.asStateFlow()
+
+    fun choose(value: Skin) {
+        selected.value = value
+        preferences.edit().putString("name", value.name).apply()
+    }
 }

@@ -11,7 +11,7 @@ import { ConfirmButtonComponent } from '../shared/confirm-button.component';
     <p class="eyebrow">PLAY//CORE Link</p>
     <h1>Phone companion</h1>
     <p>Use an Android phone as a controller. Both devices must be on the same trusted network, and the bridge must be running on this computer: <code>npm run bridge</code></p>
-    <div class="options">
+    <div class="options panel">
       <label><span>Allow phone link<small>Status: {{ remote.state() }}</small></span>
         <input type="checkbox" role="switch" [checked]="settings.value().remote" (change)="settings.update({ remote: $any($event.target).checked })" /></label>
     </div>
@@ -26,7 +26,7 @@ import { ConfirmButtonComponent } from '../shared/confirm-button.component';
     }
 
     @if (remote.info(); as info) {
-      <dl class="pairing">
+      <dl class="pairing panel">
         <div><dt>Enter on the phone: address</dt><dd>{{ info.addresses.join(' or ') || 'No network' }} <small>port {{ info.port }}</small></dd></div>
         <div><dt>Pairing code</dt><dd class="code" data-testid="pair-code">{{ info.code }}</dd></div>
       </dl>

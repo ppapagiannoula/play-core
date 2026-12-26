@@ -1,20 +1,19 @@
-import { InputAction } from '../core/models';
-import { GameLogic, Random, clamp, drawBackdrop, isNumber, label } from './engine';
+import { GameLogic, HeldInput, Random, clamp, drawBackdrop, isNumber, label } from './engine';
 
 const TARGET = 11;
 const HALF_PADDLE = 38;
 const BALL = 6;
 
-export class PongGame implements GameLogic {
+export class PongGame extends HeldInput implements GameLogic {
   playerScore = 0;
   cpuScore = 0;
   playerY = 200;
   ball = { x: 300, y: 200, vx: 0, vy: 0 };
   private cpuY = 200;
-  private held = new Set<InputAction>();
   private serveDelay = 0;
 
   constructor(private readonly random: Random = Math.random) {
+    super();
     this.reset();
   }
 
@@ -31,10 +30,6 @@ export class PongGame implements GameLogic {
     this.serve(1);
   }
 
-  input(action: InputAction, pressed: boolean): void {
-    if (pressed) this.held.add(action); else this.held.delete(action);
-  }
-
   private serve(direction: number): void {
     const vy = (this.random() * 2.5 + 1) * (this.random() > 0.5 ? 1 : -1);
     this.ball = { x: 300, y: 200, vx: 4.2 * direction, vy };
@@ -47,7 +42,6 @@ export class PongGame implements GameLogic {
     if (this.held.has('up')) this.playerY -= 5.5 * t;
     if (this.held.has('down')) this.playerY += 5.5 * t;
     this.playerY = clamp(this.playerY, HALF_PADDLE, 400 - HALF_PADDLE);
-    // The system paddle has a top speed, so sharp returns can beat it.
     this.cpuY = clamp(this.cpuY + clamp(this.ball.y - this.cpuY, -3.6 * t, 3.6 * t), HALF_PADDLE, 400 - HALF_PADDLE);
     if (this.serveDelay > 0) { this.serveDelay -= dtMs; return; }
     const b = this.ball;

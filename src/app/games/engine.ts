@@ -3,7 +3,6 @@ import { InputAction } from '../core/models';
 export const FIELD_WIDTH = 600;
 export const FIELD_HEIGHT = 400;
 
-/** Pure game rules plus drawing in a 600x400 coordinate space. No DOM access. */
 export interface GameLogic {
   readonly score: number;
   readonly over: boolean;
@@ -28,9 +27,17 @@ export function drawBackdrop(c: CanvasRenderingContext2D): void {
   for (let x = 20; x < FIELD_WIDTH; x += 20) for (let y = 20; y < FIELD_HEIGHT; y += 20) c.fillRect(x, y, 1, 1);
 }
 
-export function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, align: CanvasTextAlign = 'left', size = 12, colour = '#8ea0bd'): void {
+export function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, align: CanvasTextAlign = 'left', size = 12, colour = '#8f9cc8'): void {
   c.fillStyle = colour;
-  c.font = `${size}px "IBM Plex Mono", monospace`;
+  c.font = `${size}px "VT323", monospace`;
   c.textAlign = align;
   c.fillText(text, x, y);
+}
+
+export abstract class HeldInput {
+  protected readonly held = new Set<InputAction>();
+
+  input(action: InputAction, pressed: boolean): void {
+    if (pressed) this.held.add(action); else this.held.delete(action);
+  }
 }

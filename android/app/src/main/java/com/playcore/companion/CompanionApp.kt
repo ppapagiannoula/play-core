@@ -6,8 +6,6 @@ import com.playcore.companion.data.CatalogRepository
 import com.playcore.companion.data.CompanionDatabase
 import com.playcore.companion.data.DataStoreCredentialStore
 import com.playcore.companion.data.MarksRepository
-import com.playcore.companion.data.RoomCatalogRepository
-import com.playcore.companion.data.RoomMarksRepository
 import com.playcore.companion.link.LinkClient
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +17,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
-/** Manual dependency container; the app is too small to need a DI framework. */
 class CompanionApp : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     lateinit var catalog: CatalogRepository
@@ -32,8 +29,8 @@ class CompanionApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val dao = Room.databaseBuilder(this, CompanionDatabase::class.java, "companion.db").build().dao()
-        catalog = RoomCatalogRepository(this, dao)
-        marks = RoomMarksRepository(dao)
+        catalog = CatalogRepository(this, dao)
+        marks = MarksRepository(dao)
         val http = OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).pingInterval(15, TimeUnit.SECONDS).build()
         link = LinkClient(scope, DataStoreCredentialStore(this), http)
         scope.launch {

@@ -7,7 +7,6 @@ const KEYS: Record<string, InputAction> = {
 
 export const keyToAction = (key: string): InputAction | undefined => KEYS[key.toLowerCase()];
 
-/** Standard-mapping gamepad buttons. */
 export const PAD_BUTTONS: ReadonlyArray<readonly [button: number, action: InputAction]> = [
   [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right'], [0, 'confirm'], [1, 'back'], [9, 'pause'],
 ];

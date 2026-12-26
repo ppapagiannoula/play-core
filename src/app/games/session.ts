@@ -10,7 +10,6 @@ export interface SessionEvents {
 
 const STEP = 1000 / 60;
 
-/** Owns one game's lifecycle, its animation frame loop and canvas resolution. */
 export class GameSession {
   state: SessionState = 'ready';
   private readonly ctx: CanvasRenderingContext2D;
@@ -26,7 +25,6 @@ export class GameSession {
     this.ctx = ctx;
   }
 
-  /** Sizes the canvas, optionally restores a suspended game, and draws the first frame. */
   init(savedState?: unknown): boolean {
     this.game.reset();
     const restored = savedState !== undefined && this.game.restore(savedState);
@@ -78,7 +76,6 @@ export class GameSession {
   }
 
   input(action: InputAction, pressed: boolean): void {
-    // Releases are always delivered so a key let go during pause does not stick.
     if (pressed && this.state !== 'running') return;
     this.game.input(action, pressed);
   }

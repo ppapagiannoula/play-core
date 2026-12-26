@@ -11,11 +11,9 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
-/** Offline copy of the catalogue. */
 @Entity(tableName = "games")
 data class GameRow(@PrimaryKey val id: String, val title: String, val genre: String, val description: String, val source: String, val position: Int)
 
-/** Phone-local choices. Kept apart so a catalogue refresh cannot erase them. */
 @Entity(tableName = "marks")
 data class MarkRow(@PrimaryKey val id: String, val favourite: Boolean, val playedAt: Long)
 

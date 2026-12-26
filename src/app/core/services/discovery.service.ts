@@ -7,7 +7,6 @@ const IDLE: SourceState = { status: 'idle', items: [], error: '' };
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryService {
-  /** Cached for the session, which keeps well inside each provider's rate limit. */
   readonly sources = signal<Record<SourceId, SourceState>>({ freetogame: IDLE, gamerpower: IDLE, cheapshark: IDLE });
 
   async load(id: SourceId, force = false): Promise<void> {

@@ -5,7 +5,6 @@ export const MAX_CODE_FAILURES = 5;
 
 export const proofFor = (token, nonce) => createHmac('sha256', Buffer.from(token, 'hex')).update(nonce).digest('hex');
 
-/** Pairing codes and paired-device credentials. `persist` is called whenever devices change. */
 export function createPairing({ devices = [], persist = () => {}, now = Date.now } = {}) {
   const paired = new Map(devices.map((d) => [d.deviceId, d]));
   let code = '';
@@ -26,7 +25,6 @@ export function createPairing({ devices = [], persist = () => {}, now = Date.now
 
   return {
     current,
-    /** True once for the live code. Wrong guesses eventually rotate it. */
     redeem(candidate) {
       if (now() >= expiresAt) { rotate(); return false; }
       if (candidate !== code) {

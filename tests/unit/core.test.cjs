@@ -100,7 +100,7 @@ test('keyboard and gamepad map to actions', () => {
 
 test('library filters combine', () => {
   const games = [...BUILTIN_GAMES, ...UPLOAD_ARCADE_GAMES];
-  assert.equal(filterGames(games, '', 'installed', '', []).length, 3);
+  assert.equal(filterGames(games, '', 'installed', '', []).length, 4);
   assert.equal(filterGames(games, '', 'online', '', []).length, 14);
   assert.equal(filterGames(games, 'snake', 'all', '', [])[0].id, 'snake');
   assert.deepEqual(filterGames(games, '', 'favourites', '', ['pong']).map((g) => g.id), ['pong']);

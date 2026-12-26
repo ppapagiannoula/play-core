@@ -3,7 +3,7 @@ import { InputAction } from '../models';
 export const PROTOCOL_VERSION = 1;
 
 export interface PairedDevice { deviceId: string; name: string; pairedAt: number; online: boolean }
-export type RemoteScreen = 'home' | 'library' | 'memory' | 'settings' | 'system';
+export type RemoteScreen = 'home' | 'library' | 'trophies' | 'memory' | 'settings' | 'system';
 
 export type RemoteCommand =
   | { name: 'pause' | 'resume' | 'restart' | 'exit' }
@@ -20,7 +20,7 @@ export type BridgeMessage =
   | ({ type: 'command' } & RemoteCommand);
 
 const ACTIONS: readonly string[] = ['up', 'down', 'left', 'right', 'confirm', 'back', 'pause'];
-const SCREENS: readonly string[] = ['home', 'library', 'memory', 'settings', 'system'];
+const SCREENS: readonly string[] = ['home', 'library', 'trophies', 'memory', 'settings', 'system'];
 const str = (v: unknown): v is string => typeof v === 'string';
 
 export const encodeMessage = (type: string, fields: object = {}): string => JSON.stringify({ ...fields, v: PROTOCOL_VERSION, type });

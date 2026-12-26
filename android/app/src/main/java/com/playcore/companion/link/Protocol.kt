@@ -12,7 +12,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
-/** PLAY//CORE Link protocol, version 1. See docs/PROTOCOL.md. */
 const val PROTOCOL_VERSION = 1
 
 data class NowPlaying(val id: String, val title: String, val score: Int, val state: String)
@@ -36,7 +35,6 @@ private fun JsonObject.flag(key: String) = primitive(key)?.booleanOrNull
 
 private val GAME_ID = Regex("[a-z0-9-]{1,90}")
 
-/** Returns null for anything malformed or from another protocol version. */
 fun parseIncoming(raw: String): Incoming? {
     val message = runCatching { Json.parseToJsonElement(raw) }.getOrNull() as? JsonObject ?: return null
     if (message.primitive("v")?.intOrNull != PROTOCOL_VERSION) return null
@@ -89,7 +87,6 @@ fun message(type: String, vararg fields: Pair<String, Any>): String = buildJsonO
     put("type", type)
 }.toString()
 
-/** HMAC-SHA256 over the nonce text, keyed with the raw token bytes. */
 fun proof(tokenHex: String, nonce: String): String {
     val key = ByteArray(tokenHex.length / 2) { tokenHex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
     val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")) }
@@ -98,7 +95,6 @@ fun proof(tokenHex: String, nonce: String): String {
 
 fun backoffSeconds(attempt: Int): Int = if (attempt >= 4) 15 else 1 shl attempt.coerceAtLeast(0)
 
-/** The link is unencrypted, so only private, link-local or loopback IPv4 addresses are dialled. */
 fun isLanAddress(host: String): Boolean {
     val parts = host.split(".").map { it.toIntOrNull() ?: return false }
     if (parts.size != 4 || parts.any { it !in 0..255 }) return false

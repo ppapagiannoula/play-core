@@ -14,7 +14,7 @@ import { GameSession, SessionState } from '../../games/session';
   host: { '[class.force-touch]': "settings.value().touchControls === 'on'", '[class.no-touch]': "settings.value().touchControls === 'off'" },
   template: `
     <div class="readout"><span>Score <b data-testid="score">{{ score() }}</b></span><span>{{ status() }}</span><span>Best <b>{{ best() }}</b></span></div>
-    <div class="crt"><canvas #canvas tabindex="0" [attr.aria-label]="game().title + ' play field'"></canvas></div>
+    <div class="crt tube"><canvas #canvas tabindex="0" [attr.aria-label]="game().title + ' play field'"></canvas></div>
     @if (error()) { <p class="notice warn" role="alert">{{ error() }}</p> }
     <p class="sr-only" role="status">{{ state() === 'over' ? 'Game over. Score ' + score() : state() }}</p>
     <div class="actions">
@@ -44,6 +44,7 @@ export class CanvasPlayerComponent implements OnDestroy {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private session?: GameSession;
   private release?: () => void;
+  private detach?: () => void;
   readonly score = signal(0);
   readonly status = signal('');
   readonly state = signal<SessionState>('ready');
@@ -84,8 +85,7 @@ export class CanvasPlayerComponent implements OnDestroy {
     this.release?.();
     document.removeEventListener('visibilitychange', this.autoPause);
     window.removeEventListener('blur', this.autoPause);
-    this.console.controls = null;
-    this.console.nowPlaying.set(null);
+    this.detach?.();
   }
 
   private launch(): void {
@@ -103,12 +103,11 @@ export class CanvasPlayerComponent implements OnDestroy {
       const restored = this.session.init(saved?.state);
       if (saved && !restored) this.error.set('The suspended session could not be read. A new game was started.');
       this.release = this.inputs.capture((action, pressed) => this.handle(action, pressed));
-      this.console.controls = { pause: () => this.session?.pause(), resume: () => this.session?.resume(), restart: () => this.restart(), exit: () => this.exit() };
+      this.detach = this.console.attach({ pause: () => this.session?.pause(), resume: () => this.session?.resume(), restart: () => this.restart(), exit: () => this.exit() });
       document.addEventListener('visibilitychange', this.autoPause);
       window.addEventListener('blur', this.autoPause);
       this.save.play(id);
       this.session.start();
-      // A resumed game waits for the player.
       if (restored) this.session.pause();
       this.focus();
     } catch (error) {
@@ -129,7 +128,6 @@ export class CanvasPlayerComponent implements OnDestroy {
       return true;
     }
     this.session?.input(action, pressed);
-    // While paused or finished, directions move between the buttons instead.
     return state === 'running';
   }
 

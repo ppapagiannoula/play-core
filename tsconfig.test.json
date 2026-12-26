@@ -4,6 +4,6 @@
   "files": [
     "src/app/core/catalog/builtin.ts", "src/app/core/catalog/upload-arcade.ts", "src/app/core/catalog/playkovo.ts",
     "src/app/core/storage/save-data.ts", "src/app/core/storage/settings.ts", "src/app/core/remote/protocol.ts",
-    "src/app/core/input/keymap.ts", "src/app/features/library.filter.ts", "src/app/games/registry.ts", "src/app/games/session.ts", "src/app/core/discovery/parsers.ts"
+    "src/app/core/input/keymap.ts", "src/app/features/library.filter.ts", "src/app/games/registry.ts", "src/app/games/session.ts", "src/app/core/discovery/parsers.ts", "src/app/core/trophies.ts"
   ]
 }

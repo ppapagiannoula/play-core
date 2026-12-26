@@ -1,4 +1,3 @@
-// Drives the production build in a locally installed Chrome.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -55,7 +54,7 @@ test('user flows', { timeout: 180_000 }, async (t) => {
 
     await t.test('library search, filters and favourites', async () => {
       await click('.os-menu a[aria-label="Library"]');
-      await page.waitForFunction(() => /of 311 titles/.test(document.querySelector('h1')?.textContent ?? ''));
+      await page.waitForFunction(() => /of 312 titles/.test(document.querySelector('h1')?.textContent ?? ''));
       await shot('04-library');
       await page.type('input[type=search]', 'pong');
       await page.waitForFunction(() => document.querySelectorAll('.rows li').length >= 1);
@@ -130,6 +129,57 @@ test('user flows', { timeout: 180_000 }, async (t) => {
       assert.equal(await count(), 0);
     });
 
+    await t.test('meteor run, trophies, themes and shelf view', async () => {
+      await go('#/play/meteor');
+      await page.waitForSelector('canvas[aria-label="Meteor Run play field"]');
+      await sleep(1500);
+      await shot('18-meteor');
+      await go('#/trophies');
+      assert.equal(await page.$$eval('.trophies li', (l) => l.length), 10);
+      await shot('19-trophies');
+      await go('#/settings');
+      await click('.swatches button[aria-label=emerald]');
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'emerald');
+      await shot('20-theme');
+      await click('.swatches button[aria-label=cobalt]');
+      await go('#/library');
+      await clickText('List');
+      assert.equal(await page.$$eval('.rows.grid', (l) => l.length), 0);
+      await shot('21-list');
+      await clickText('Shelf');
+      assert.equal(await page.$$eval('.rows.grid', (l) => l.length), 1);
+    });
+
+    await t.test('console dropdowns, backgrounds, carousel and secret code', async () => {
+      await go('#/library');
+      await click('.select-trigger[aria-label^="Genre"]');
+      await page.waitForSelector('.select-list [aria-selected=true]:focus');
+      await sleep(500);
+      await shot('22-dropdown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.select-trigger[aria-label="Genre: Action"]');
+      await click('.select-trigger[aria-label^="Sort"]');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.$('.select-list'), null);
+      for (const name of ['Star warp', 'Cube void', 'Neon horizon']) {
+        await go('#/settings');
+        await click('.select-trigger[aria-label^="Background"]');
+        await clickText(name);
+        await sleep(400);
+        await shot(`23-${name.replace(' ', '-')}`);
+      }
+      await go('#/');
+      await click('[aria-label="Next disc"]');
+      await sleep(700);
+      assert.equal(await text('.ring li.front a > span'), 'Pong Club');
+      await shot('24-carousel');
+      for (const key of ['Up', 'Up', 'Down', 'Down', 'Left', 'Right', 'Left', 'Right']) await page.keyboard.press(`Arrow${key}`);
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'gold');
+      await go('#/settings');
+      await click('.swatches button[aria-label=cobalt]');
+    });
+
     await t.test('settings persist and diagnostics pass', async () => {
       await go('#/settings');
       await click('input[role=switch]');
@@ -158,7 +208,7 @@ test('user flows', { timeout: 180_000 }, async (t) => {
       await clickText('Allow');
       await sleep(600);
       assert.ok(seen.some((m) => m.type === 'pair.ok'));
-      assert.equal(seen.find((m) => m.type === 'catalog').games.length, 311);
+      assert.equal(seen.find((m) => m.type === 'catalog').games.length, 312);
       send('command', { name: 'launch', gameId: 'snake' });
       await page.waitForSelector('canvas[aria-label="Snake 2000 play field"]');
       send('input', { action: 'up', pressed: true });
@@ -182,7 +232,6 @@ test('user flows', { timeout: 180_000 }, async (t) => {
       await page.waitForFunction(() => document.body.textContent.includes('Title not found'));
     });
 
-    // Third-party replies are fixed here so the test does not depend on their uptime.
     const fake = (body) => ({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
     let failDeals = true;
     const intercept = (request) => {
